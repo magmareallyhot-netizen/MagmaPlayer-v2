@@ -56,7 +56,11 @@ I testi non vengono cercati né scaricati da Internet.
 
 ## Installazione
 
-Per ora non c'è un APK pronto da scaricare: l'app si compila dal codice. Servono **JDK 17** e **Android SDK 35**.
+Scarica l'APK dall'[ultima release](https://github.com/magmareallyhot-netizen/MagmaPlayer-v2/releases/latest) e aprilo sul telefono. Serve Android 10 o successivo.
+
+### Compilare dal codice
+
+Servono **JDK 17** e **Android SDK 35**.
 
 1. Scarica il progetto e aprilo in Android Studio, che imposta da solo la posizione dell'SDK.
 2. Collega un telefono con **Debug USB** attivo e premi **Run**.
