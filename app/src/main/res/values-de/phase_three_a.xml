@@ -14,4 +14,9 @@
     <string name="queue_removed">Titel aus Warteschlange entfernt</string>
     <string name="queue_undo">Rückgängig</string>
     <string name="player_track_error">Diese Datei konnte nicht abgespielt werden.</string>
+    <string name="lyrics_title">Songtext</string>
+    <string name="lyrics_empty">Kein Text für diesen Titel</string>
+    <string name="lyrics_empty_detail">Der Text erscheint von selbst, wenn er im Titel gespeichert ist. Du kannst auch eine .lrc- (mit Zeiten) oder .txt-Datei hinzufügen.</string>
+    <string name="lyrics_import">Text hinzufügen</string>
+    <string name="lyrics_import_failed">Diese Datei enthält keinen lesbaren Text.</string>
 </resources>

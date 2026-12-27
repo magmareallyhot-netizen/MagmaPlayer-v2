@@ -87,14 +87,22 @@ class MusicLibraryRepository @Inject constructor(
         _musicOnly.value = enabled
     }
 
-    fun hasAudioPermission(): Boolean = ContextCompat.checkSelfPermission(
-        context,
-        if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
-        else Manifest.permission.READ_EXTERNAL_STORAGE,
-    ) == PackageManager.PERMISSION_GRANTED
+    private fun hasAudioPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, AUDIO_PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    private val _hasPermission = MutableStateFlow(hasAudioPermission())
+    val hasPermission: StateFlow<Boolean> = _hasPermission.asStateFlow()
+
+    /** The permission can change outside the app (dialog, system settings): call when returning to it. */
+    fun syncPermission() {
+        val granted = hasAudioPermission()
+        if (granted && !_hasPermission.value) refresh()
+        _hasPermission.value = granted
+    }
 
     /** Triggers a full rescan. Safe to call repeatedly; concurrent calls are merged. */
     fun refresh() {
+        _hasPermission.value = hasAudioPermission()
         scope.launch { runScan() }
     }
 
@@ -188,4 +196,10 @@ class MusicLibraryRepository @Inject constructor(
 
     private fun Track.dedupeKey(): String =
         if (sizeBytes > 0) "s:$sizeBytes:d:$durationMs" else "t:$title:d:$durationMs"
+
+    companion object {
+        val AUDIO_PERMISSION: String =
+            if (android.os.Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
+            else Manifest.permission.READ_EXTERNAL_STORAGE
+    }
 }

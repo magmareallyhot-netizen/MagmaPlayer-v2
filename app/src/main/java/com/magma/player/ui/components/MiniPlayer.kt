@@ -59,7 +59,7 @@ fun MiniPlayer(
     val track by viewModel.currentTrack.collectAsStateWithLifecycle()
     val playback by viewModel.controller.turntable.collectAsStateWithLifecycle()
     val activeEntry by viewModel.controller.activeEntry.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    val position = viewModel.positionMs.collectAsStateWithLifecycle()
     val duration by viewModel.durationMs.collectAsStateWithLifecycle()
 
     if (track == null) {
@@ -73,7 +73,7 @@ fun MiniPlayer(
             .magmaPress(onClick = onClick),
     ) {
         ProgressLine(
-            position = if (duration > 0) position.toFloat() / duration else 0f,
+            position = { if (duration > 0) position.value.toFloat() / duration else 0f },
         )
         Row(
             modifier = Modifier

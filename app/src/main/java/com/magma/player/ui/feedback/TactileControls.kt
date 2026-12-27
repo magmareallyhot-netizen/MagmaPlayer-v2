@@ -1,5 +1,11 @@
 package com.magma.player.ui.feedback
 
+import androidx.compose.material3.Switch as MaterialSwitch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.graphics.Color
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.theme.MagmaRed
+import com.magma.player.ui.theme.MagmaTextSecondary
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable as foundationClickable
 import androidx.compose.foundation.layout.RowScope
@@ -39,6 +45,13 @@ internal fun OutlinedButton(
     content: @Composable RowScope.() -> Unit,
 ) = MaterialOutlinedButton(onClick = tactileClick(onClick), modifier = modifier, enabled = enabled,
     colors = colors, border = border, content = content)
+
+@Composable
+internal fun Switch(
+    checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true,
+) = MaterialSwitch(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled,
+    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MagmaRed,
+        uncheckedThumbColor = MagmaTextSecondary, uncheckedTrackColor = MagmaPanel))
 
 @Composable
 internal fun DropdownMenuItem(

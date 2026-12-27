@@ -1,5 +1,13 @@
 package com.magma.player.ui.screens
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.magma.player.data.repository.MusicLibraryRepository
 import com.magma.player.ui.feedback.Button
 
 import com.magma.player.ui.navigation.LocalDockInset
@@ -97,6 +105,8 @@ fun HomeScreen(
     val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
 
+    val playing by playerViewModel.currentTrack.collectAsStateWithLifecycle()
+
     var playlistTarget by remember { mutableStateOf<Track?>(null) }
 
     Column(
@@ -116,7 +126,7 @@ fun HomeScreen(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp + LocalDockInset.current),
         ) {
             if (!hasPermission) {
-                item { PermissionCard(onRequest = viewModel::refresh) }
+                item { PermissionCard(onGranted = viewModel::refresh) }
                 return@LazyColumn
             }
 
@@ -252,7 +262,7 @@ fun HomeScreen(
                     track = track,
                     modifier = Modifier.padding(horizontal = MagmaDesign.ScreenMargin, vertical = 3.dp)
                         .weatherLandingSurface(track.uri).magmaSurface(),
-                    isCurrent = false,
+                    isCurrent = track.uri == playing?.uri,
                     onClick = { onPlayTrack(track, tracks, "row") },
                     menuItems = listOf(
                         MenuItem(stringResource(R.string.media_play_next), Icons.Filled.SkipNext) {
@@ -452,7 +462,16 @@ private fun PlaylistCard(title: String, subtitle: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun PermissionCard(onRequest: () -> Unit) {
+fun PermissionCard(onGranted: () -> Unit) {
+    val context = LocalContext.current
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onGranted()
+        // Android stops showing the dialog after repeated refusals: only the app settings can grant it then.
+        else if ((context as? Activity)?.shouldShowRequestPermissionRationale(MusicLibraryRepository.AUDIO_PERMISSION) == false) {
+            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", context.packageName, null)))
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -479,7 +498,7 @@ fun PermissionCard(onRequest: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(20.dp))
         Button(
-            onClick = onRequest,
+            onClick = { request.launch(MusicLibraryRepository.AUDIO_PERMISSION) },
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                 containerColor = MagmaRed,
                 contentColor = MaterialTheme.colorScheme.onPrimary,

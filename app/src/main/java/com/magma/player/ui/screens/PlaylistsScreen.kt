@@ -1,5 +1,6 @@
 package com.magma.player.ui.screens
 
+import com.magma.player.ui.theme.MagmaPanel
 import com.magma.player.R
 import androidx.compose.ui.res.stringResource
 import com.magma.player.ui.navigation.LocalDockInset
@@ -140,7 +141,7 @@ fun PlaylistsScreen(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(MagmaSurface),
+                                .background(MagmaPanel),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -250,6 +251,8 @@ fun PlaylistDetailScreen(
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
 
+    val playing by playerViewModel.currentTrack.collectAsStateWithLifecycle()
+
     var reorderMode by remember { mutableStateOf(false) }
     var showRename by remember { mutableStateOf(false) }
 
@@ -330,12 +333,12 @@ fun PlaylistDetailScreen(
                         val domain = tracks.map { it.toTrack() }.shuffled()
                         if (domain.isNotEmpty()) {
                             playerViewModel.controller.playAll(domain, 0)
-                            playerViewModel.controller.toggleShuffle()
+                            if (!playerViewModel.controller.shuffle.value) playerViewModel.controller.toggleShuffle()
                             onOpenNowPlaying()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MagmaSurface,
+                        containerColor = MagmaPanel,
                         contentColor = MagmaOrange,
                     ),
                     modifier = Modifier.weight(1f),
@@ -354,7 +357,7 @@ fun PlaylistDetailScreen(
                     PlaylistTrackRow(
                         row = row,
                         reorderMode = reorderMode,
-                        isCurrent = false,
+                        isCurrent = row.trackUri == playing?.uri,
                         onClick = {
                             val domain = tracks.map { it.toTrack() }
                             onPlayTrack(row.toTrack(), domain)

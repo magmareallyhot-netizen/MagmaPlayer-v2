@@ -1,0 +1,2 @@
+Lcom/magma/player/**;
+HSPLcom/magma/player/**;->**(**)**

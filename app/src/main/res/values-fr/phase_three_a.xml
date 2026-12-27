@@ -14,4 +14,9 @@
     <string name="queue_removed">Titre retiré de la file</string>
     <string name="queue_undo">Annuler</string>
     <string name="player_track_error">Impossible de lire ce fichier.</string>
+    <string name="lyrics_title">Paroles</string>
+    <string name="lyrics_empty">Pas de paroles pour ce titre</string>
+    <string name="lyrics_empty_detail">Les paroles apparaissent seules si elles sont enregistrées dans le titre. Vous pouvez aussi ajouter un fichier .lrc (synchronisé) ou .txt.</string>
+    <string name="lyrics_import">Ajouter des paroles</string>
+    <string name="lyrics_import_failed">Ce fichier ne contient pas de paroles lisibles.</string>
 </resources>

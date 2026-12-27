@@ -1,5 +1,7 @@
 package com.magma.player.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.magma.player.data.model.AlbumEntry
@@ -34,8 +36,7 @@ class LibraryViewModel @Inject constructor(
 
     fun setMusicOnly(enabled: Boolean) = library.setMusicOnly(enabled)
 
-    private val _hasPermission = MutableStateFlow(library.hasAudioPermission())
-    val hasPermission: StateFlow<Boolean> = _hasPermission
+    val hasPermission: StateFlow<Boolean> = library.hasPermission
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query
@@ -51,10 +52,12 @@ class LibraryViewModel @Inject constructor(
 
     private val albumsAll: StateFlow<List<AlbumEntry>> = tracks
         .combine(query) { list, q -> LibraryIndex.albums(list).filter { it.matches(q) } }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val artistsAll: StateFlow<List<ArtistEntry>> = tracks
         .combine(query) { list, q -> LibraryIndex.artists(list).filter { it.matches(q) } }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val albums: StateFlow<List<AlbumEntry>> = albumsAll
@@ -63,7 +66,7 @@ class LibraryViewModel @Inject constructor(
     val visibleTracks: StateFlow<List<Track>> =
         combine(tracks, query, sortMode) { list, q, sort ->
             list.filter { it.matches(q) }.sortedWith(comparatorFor(sort))
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun onQueryChange(value: String) {
         _query.value = value
@@ -80,7 +83,6 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun refresh() {
-        _hasPermission.value = library.hasAudioPermission()
         library.refresh()
     }
 

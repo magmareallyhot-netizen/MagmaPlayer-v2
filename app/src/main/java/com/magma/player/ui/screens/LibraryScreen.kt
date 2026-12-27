@@ -1,5 +1,9 @@
 package com.magma.player.ui.screens
 
+import com.magma.player.ui.theme.MagmaBlack
+import com.magma.player.ui.theme.MagmaOutline
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.components.LoadingBox
 import androidx.compose.ui.res.stringResource
 import com.magma.player.ui.navigation.LocalDockInset
 import androidx.compose.ui.res.pluralStringResource
@@ -62,9 +66,7 @@ import com.magma.player.ui.components.EmptyState
 import com.magma.player.ui.components.MenuItem
 import com.magma.player.ui.components.TrackRow
 import com.magma.player.ui.player.PlayerViewModel
-import com.magma.player.ui.theme.MagmaDeep
 import com.magma.player.ui.theme.MagmaOrange
-import com.magma.player.ui.theme.MagmaSurface
 import com.magma.player.ui.theme.MagmaTextPrimary
 import com.magma.player.ui.theme.MagmaTextSecondary
 
@@ -101,6 +103,8 @@ fun LibraryScreen(
     val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
     val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
+
+    val playing by playerViewModel.currentTrack.collectAsStateWithLifecycle()
 
     var playlistTarget by remember { mutableStateOf<Track?>(null) }
     var sortMenuOpen by remember { mutableStateOf(false) }
@@ -193,13 +197,14 @@ fun LibraryScreen(
             },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MagmaOrange,
-                unfocusedBorderColor = MagmaTextSecondary.copy(alpha = 0.4f),
+                unfocusedBorderColor = MagmaOutline,
                 focusedTextColor = MagmaTextPrimary,
                 unfocusedTextColor = MagmaTextPrimary,
                 cursorColor = MagmaOrange,
-                focusedContainerColor = MagmaSurface,
-                unfocusedContainerColor = MagmaSurface,
+                focusedContainerColor = MagmaPanel,
+                unfocusedContainerColor = MagmaPanel,
             ),
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -217,10 +222,10 @@ fun LibraryScreen(
                 Text(
                     text = stringResource(label),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (selected) MagmaOrange else MagmaTextSecondary,
+                    color = if (selected) MagmaBlack else MagmaTextPrimary,
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(if (selected) MagmaSurface else MagmaDeep)
+                        .background(if (selected) MagmaOrange else MagmaPanel)
                         .magmaPress { viewModel.onTabChange(value) }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -229,7 +234,7 @@ fun LibraryScreen(
 
         /* ---- content ---- */
         if (!hasPermission) {
-            PermissionCard(onRequest = viewModel::refresh)
+            PermissionCard(onGranted = viewModel::refresh)
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -274,11 +279,7 @@ fun LibraryScreen(
                         if (tracks.isEmpty()) {
                             item {
                                 if (isScanning || !isLoaded) {
-                                    Spacer(modifier = Modifier.height(48.dp))
-                                    androidx.compose.material3.CircularProgressIndicator(
-                                        color = MagmaOrange,
-                                        modifier = Modifier.size(36.dp),
-                                    )
+                                    LoadingBox(Modifier.padding(top = 48.dp))
                                 } else if (query.isNotBlank()) {
                                     EmptyState(
                                         message = stringResource(R.string.library_no_results, query),
@@ -296,7 +297,7 @@ fun LibraryScreen(
                         items(tracks, key = { it.uri }) { track ->
                             TrackRow(
                                 track = track,
-                                isCurrent = false,
+                                isCurrent = track.uri == playing?.uri,
                                 onClick = { onPlayTrack(track, tracks) },
                                 menuItems = listOf(
                                     MenuItem(stringResource(R.string.media_play_next), Icons.Filled.SkipNext) {
@@ -367,7 +368,7 @@ private fun LibraryAlbumRow(
     ) {
         AlbumArt(
             uri = artUri,
-            identity = "|",
+            identity = "$title|$subtitle",
             modifier = Modifier.size(48.dp),
             cornerRadius = if (round) 24.dp else 8.dp,
         )

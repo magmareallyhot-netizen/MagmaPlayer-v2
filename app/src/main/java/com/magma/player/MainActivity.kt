@@ -42,6 +42,11 @@ class MainActivity : ComponentActivity() {
         if (grants.values.any { it }) library.refresh()
     }
 
+    override fun onResume() {
+        super.onResume()
+        library.syncPermission()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(

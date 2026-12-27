@@ -1,5 +1,7 @@
 package com.magma.player.ui.atmosphere
 
+import android.util.Half
+import java.nio.ShortBuffer
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.LinearGradient
@@ -53,6 +55,7 @@ private class ShaderWeatherSky(private val skyLayer: GraphicsLayer) : WeatherSky
 
     init {
         skyLayer.compositingStrategy = CompositingStrategy.Offscreen
+        shader.setInputBuffer("lattice", noiseLattice())
     }
 
     override fun draw(scope: DrawScope, sky: AtmosphereProfile, clock: WeatherClock, time: Double, shift: Offset, flash: Float) = with(scope) {
@@ -81,7 +84,31 @@ private class ShaderWeatherSky(private val skyLayer: GraphicsLayer) : WeatherSky
     }
 }
 
+/**
+ * The random grid behind the clouds: each cell also holds its right, lower and diagonal neighbours, so one read
+ * replaces four computed random values. The shader blends them, as the GPU's own filter leaves jagged cloud edges.
+ */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun noiseLattice(): BitmapShader {
+    val random = Random(32)
+    val values = FloatArray(NOISE_CELLS * NOISE_CELLS) { random.nextFloat() }
+    fun at(x: Int, y: Int) = Half.toHalf(values[y % NOISE_CELLS * NOISE_CELLS + x % NOISE_CELLS])
+    val cells = ShortBuffer.allocate(NOISE_CELLS * NOISE_CELLS * 4)
+    for (y in 0 until NOISE_CELLS) for (x in 0 until NOISE_CELLS) {
+        cells.put(at(x, y)).put(at(x + 1, y)).put(at(x, y + 1)).put(at(x + 1, y + 1))
+    }
+    cells.rewind()
+    val grid = Bitmap.createBitmap(NOISE_CELLS, NOISE_CELLS, Bitmap.Config.RGBA_F16)
+    grid.copyPixelsFromBuffer(cells)
+    return BitmapShader(grid, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
+        filterMode = BitmapShader.FILTER_MODE_NEAREST
+    }
+}
+
+private const val NOISE_CELLS = 32
+
 private const val SKY_SHADER = """
+uniform shader lattice;
 uniform float2 resolution;
 uniform float3 upperSky;
 uniform float3 lowerSky;
@@ -101,9 +128,9 @@ float noise(float2 p) {
     float2 cell = floor(p);
     float2 f = fract(p);
     float2 w = f * f * (3.0 - 2.0 * f);
-    float a = mix(hashTile(cell), hashTile(cell + float2(1.0, 0.0)), w.x);
-    float b = mix(hashTile(cell + float2(0.0, 1.0)), hashTile(cell + float2(1.0, 1.0)), w.x);
-    return mix(a, b, w.y);
+    float4 corners = lattice.eval(mod(cell, 32.0) + 0.5);
+    float2 rows = mix(corners.xz, corners.yw, w.x);
+    return mix(rows.x, rows.y, w.y);
 }
 
 float fbm(float2 p) {
@@ -127,20 +154,24 @@ half4 main(float2 pixel) {
         float2 sun = float2(sunX * aspect, 0.082 + (1.0 - clamp(elevation, 0.0, 1.0)) * 0.017);
         float2 toSun = view - sun - shift * 0.11;
         float r = length(toSun);
-        float halo = exp(-r * 9.0) * 0.48;
-        float ray = pow(0.5 + 0.5 * cos(atan(toSun.y, toSun.x) * 13.0), 6.0);
-        float disk = 1.0 - smoothstep(0.011, 0.023, r);
-        color += float3(1.0, 0.71, 0.37) * (disk * 0.55 + halo * (1.0 + ray * 0.15))
-                 * lightStrength * (1.0 - density.x * 0.46);
+        // Farther out the halo is weaker than one step of colour.
+        if (r < 0.75) {
+            float halo = exp(-r * 9.0) * 0.48;
+            float ray = pow(0.5 + 0.5 * cos(atan(toSun.y, toSun.x) * 13.0), 6.0);
+            float disk = 1.0 - smoothstep(0.011, 0.023, r);
+            color += float3(1.0, 0.71, 0.37) * (disk * 0.55 + halo * (1.0 + ray * 0.15))
+                     * lightStrength * (1.0 - density.x * 0.46);
+        }
     }
 
-    if (density.x > 0.001) {
+    // Clouds have faded out completely by 0.90.
+    if (density.x > 0.001 && uv.y < 0.90) {
         float2 far = view * float2(5.2, 9.1) - farDrift - shift * 3.0;
         float f = cloud(far, density.x * 0.91);
         float2 near = view * float2(3.1, 6.2) - nearDrift - shift * 5.0;
         near += float2(noise(near * 2.0 + 9.0), noise(near * 2.0 - 7.0)) * 0.83;
         float n = cloud(near, density.x);
-        float towardLight = cloud(near + float2(0.26, -0.39), density.x);
+        float towardLight = n > 0.0 ? cloud(near + float2(0.26, -0.39), density.x) : 0.0;
         float scatter = clamp((n - towardLight) * 1.65 + 0.15, 0.0, 1.0);
         float skyMask = 1.0 - smoothstep(0.48, 0.90, uv.y);
         float3 deep = mix(float3(0.14, 0.18, 0.25), float3(0.072, 0.09, 0.15), density.z);

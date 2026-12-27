@@ -78,7 +78,7 @@ internal fun rememberMagmaTilt(active: Boolean, intensity: Float): State<Offset>
                 val difference = (current - start) / 4f
                 val target = Offset(difference.x.coerceIn(-1f, 1f), difference.y.coerceIn(-1f, 1f)) * intensity
                 filtered += (target - filtered) * .12f
-                if (abs(filtered.x - tilt.value.x) + abs(filtered.y - tilt.value.y) > .003f) tilt.value = filtered
+                if (abs(filtered.x - tilt.value.x) + abs(filtered.y - tilt.value.y) > .01f) tilt.value = filtered
             }
         }
         if (active && intensity > 0f && sensor != null) {

@@ -1,5 +1,8 @@
 package com.magma.player.ui.screens
 
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.theme.MagmaTrack
+import com.magma.player.ui.feedback.Switch
 import com.magma.player.R
 import androidx.compose.ui.res.stringResource
 import com.magma.player.ui.navigation.LocalDockInset
@@ -36,8 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import com.magma.player.ui.feedback.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import com.magma.player.ui.feedback.TextButton
 import androidx.compose.runtime.Composable
@@ -55,13 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.magma.player.ui.theme.MagmaDeep
 import com.magma.player.ui.theme.MagmaOrange
 import com.magma.player.ui.theme.MagmaRed
-import com.magma.player.ui.theme.MagmaSurface
 import com.magma.player.ui.theme.MagmaTextPrimary
 import com.magma.player.ui.theme.MagmaTextSecondary
-import com.magma.player.ui.theme.MagmaTextTertiary
 
 @Composable
 fun EqualizerScreen(
@@ -119,7 +117,7 @@ fun EqualizerScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(MagmaSurface)
+                        .background(MagmaPanel)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -149,13 +147,6 @@ fun EqualizerScreen(
                         checked = state.enabled,
                         onCheckedChange = tactileChange(viewModel::setEnabled),
                         enabled = state.available || state.sessionId != 0,
-                        colors = SwitchDefaults.colors(
-                            checkedTrackColor = MagmaRed,
-                            checkedThumbColor = MagmaOrange,
-                            uncheckedTrackColor = MagmaDeep,
-                            uncheckedThumbColor = MagmaTextSecondary,
-                            uncheckedBorderColor = MagmaTextTertiary,
-                        ),
                     )
                 }
             }
@@ -165,7 +156,7 @@ fun EqualizerScreen(
                     Text(
                         text = stringResource(R.string.eq_start_audio),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MagmaTextTertiary,
+                        color = MagmaTextSecondary,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
                 }
@@ -265,7 +256,7 @@ fun EqualizerScreen(
                             colors = SliderDefaults.colors(
                                 thumbColor = MagmaOrange,
                                 activeTrackColor = MagmaRed,
-                                inactiveTrackColor = MagmaDeep,
+                                inactiveTrackColor = MagmaTrack,
                             ),
                             modifier = Modifier.weight(1f),
                         )
@@ -286,7 +277,7 @@ fun EqualizerScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(MagmaSurface)
+                            .background(MagmaPanel)
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -295,7 +286,7 @@ fun EqualizerScreen(
                                     text = stringResource(R.string.eq_bass),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = if (state.bassBoostAvailable) MagmaTextPrimary
-                                    else MagmaTextTertiary,
+                                    else MagmaTextSecondary,
                                 )
                                 Text(
                                     text = if (state.bassBoostAvailable) {
@@ -313,13 +304,6 @@ fun EqualizerScreen(
                                     viewModel.setBassBoost(on, bassStrength)
                                 },
                                 enabled = state.bassBoostAvailable,
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MagmaRed,
-                                    checkedThumbColor = MagmaOrange,
-                                    uncheckedTrackColor = MagmaDeep,
-                                    uncheckedThumbColor = MagmaTextSecondary,
-                                    uncheckedBorderColor = MagmaTextTertiary,
-                                ),
                             )
                         }
                         if (state.bassBoostAvailable && state.bassBoostEnabled) {
@@ -333,7 +317,7 @@ fun EqualizerScreen(
                                 colors = SliderDefaults.colors(
                                     thumbColor = MagmaOrange,
                                     activeTrackColor = MagmaRed,
-                                    inactiveTrackColor = MagmaDeep,
+                                    inactiveTrackColor = MagmaTrack,
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -374,7 +358,7 @@ fun EqualizerScreen(
                     Text(
                         text = stringResource(R.string.eq_unavailable),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MagmaTextTertiary,
+                        color = MagmaTextSecondary,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                     )
                 }
@@ -385,7 +369,7 @@ fun EqualizerScreen(
                 Text(
                     text = stringResource(R.string.eq_explanation),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MagmaTextTertiary,
+                    color = MagmaTextSecondary,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     lineHeight = 18.sp,
                 )

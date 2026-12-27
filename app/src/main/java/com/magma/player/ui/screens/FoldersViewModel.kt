@@ -44,6 +44,8 @@ class FoldersViewModel @Inject constructor(
         viewModelScope.launch { library.addFolder(uri, name) }
     }
 
+    fun refresh() = library.refresh()
+
     fun removeFolder(uri: String) {
         viewModelScope.launch { library.removeFolder(uri) }
     }
