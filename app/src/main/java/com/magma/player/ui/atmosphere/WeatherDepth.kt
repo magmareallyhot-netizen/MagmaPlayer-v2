@@ -1,5 +1,10 @@
 package com.magma.player.ui.atmosphere
 
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.unit.IntSize
 import android.graphics.BitmapShader
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
@@ -59,7 +64,11 @@ internal fun Modifier.weatherLandingSurface(key: String): Modifier {
     }
 }
 
-internal class NearWeather {
+internal class NearWeather(private val solarLayer: GraphicsLayer) {
+    init {
+        solarLayer.compositingStrategy = CompositingStrategy.Offscreen
+    }
+
     private val solarShader by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) createSolarShader() else null
     }
@@ -138,23 +147,26 @@ internal class NearWeather {
         lightPaint.alpha = (light * 79).toInt().coerceIn(0, 255)
         drawIntoCanvas { it.nativeCanvas.drawCircle(origin.x, origin.y, radius, lightPaint) }
         if (!low) {
-            var drawn = false
-            drawIntoCanvas { target ->
-                val canvas = target.nativeCanvas
-                if (canvas.isHardwareAccelerated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    solarShader?.let { shader ->
-                        shader.setFloatUniform("origin", origin.x, origin.y)
-                        shader.setFloatUniform("distanceScale", range.coerceAtLeast(1f))
-                        shader.setFloatUniform("energy", light)
-                        shader.setFloatUniform("motionPhase", cycle(time / 165.0) * (2 * PI).toFloat())
-                        lightPaint.shader = shader
-                        lightPaint.alpha = 255
-                        canvas.drawRect(0f, 0f, size.width, size.height, lightPaint)
-                        drawn = true
+            val hardware = drawContext.canvas.nativeCanvas.isHardwareAccelerated
+            if (hardware && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                solarShader?.let { shader ->
+                    // The beams have no fine detail: a quarter of the resolution costs a sixteenth of the pixels.
+                    val raster = IntSize((size.width / 4f).toInt().coerceAtLeast(1), (size.height / 4f).toInt().coerceAtLeast(1))
+                    val scaleX = size.width / raster.width
+                    val scaleY = size.height / raster.height
+                    shader.setFloatUniform("origin", origin.x / scaleX, origin.y / scaleY)
+                    shader.setFloatUniform("distanceScale", (range / scaleX).coerceAtLeast(1f))
+                    shader.setFloatUniform("energy", light)
+                    shader.setFloatUniform("motionPhase", cycle(time / 165.0) * (2 * PI).toFloat())
+                    lightPaint.shader = shader
+                    lightPaint.alpha = 255
+                    solarLayer.record(size = raster) {
+                        drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, size.width, size.height, lightPaint) }
                     }
+                    scale(scaleX, scaleY, pivot = Offset.Zero) { drawLayer(solarLayer) }
+                    return
                 }
             }
-            if (drawn) return
         }
         val glow = Brush.radialGradient(
             0f to Color(0xFFFFE6B9), .23f to Color(0xCCFFAF55), .68f to Color(0x34FF872F), 1f to Color.Transparent,

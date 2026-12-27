@@ -1,5 +1,10 @@
 package com.magma.player.ui.screens
 
+import android.net.Uri
+import com.magma.player.audio.Lyrics
+import com.magma.player.audio.LyricsStore
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.magma.player.audio.AudioCapabilityDetector
@@ -22,6 +27,7 @@ class NowPlayingViewModel @Inject constructor(
     val controller: PlaybackController,
     private val probe: AudioFormatProbe,
     private val capabilityDetector: AudioCapabilityDetector,
+    private val lyricsStore: LyricsStore,
 ) : ViewModel() {
 
     val currentTrack = controller.currentTrack
@@ -42,6 +48,10 @@ class NowPlayingViewModel @Inject constructor(
     private val _capability = MutableStateFlow<DeviceAudioCapability?>(null)
     val capability: StateFlow<DeviceAudioCapability?> = _capability.asStateFlow()
 
+    private val _lyrics = MutableStateFlow<Lyrics?>(null)
+    /** Null while loading, [Lyrics.None] when the song has no lyrics on this phone. */
+    val lyrics: StateFlow<Lyrics?> = _lyrics.asStateFlow()
+
     private val _probing = MutableStateFlow(false)
     val probing: StateFlow<Boolean> = _probing.asStateFlow()
 
@@ -49,6 +59,12 @@ class NowPlayingViewModel @Inject constructor(
         // Re-probe whenever the track changes.
         viewModelScope.launch {
             currentTrack.collectLatest { track -> probeTrack(track) }
+        }
+        viewModelScope.launch {
+            currentTrack.distinctUntilChangedBy { it?.uri }.collectLatest { track ->
+                _lyrics.value = null
+                if (track != null) _lyrics.value = withContext(Dispatchers.IO) { lyricsStore.load(track) } ?: Lyrics.None
+            }
         }
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { capabilityDetector.detect() }
@@ -58,6 +74,15 @@ class NowPlayingViewModel @Inject constructor(
 
     fun reprobe() {
         viewModelScope.launch { probeTrack(currentTrack.value) }
+    }
+
+    /** Saves the picked file as the lyrics of [track]; [onRejected] runs when it holds none. */
+    fun importLyrics(track: Track, picked: Uri, onRejected: () -> Unit) {
+        viewModelScope.launch {
+            val added = withContext(Dispatchers.IO) { lyricsStore.import(track, picked) }
+            if (added == null) onRejected()
+            else if (currentTrack.value?.uri == track.uri) _lyrics.value = added
+        }
     }
 
     private suspend fun probeTrack(track: Track?) {

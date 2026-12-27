@@ -104,8 +104,10 @@ internal fun Modifier.weatherSurface(seed: String, detailed: Boolean = false): M
             drawContent()
             val sky = weather.profile.value
             val strength = weather.strength
-            if (maxOf(sky.rain, sky.drizzle, sky.snow, sky.fog, sky.storm, sky.light) <= .005f) return@onDrawWithContent
-            val time = if (weather.moving) weather.clock.seconds else 0.0
+            val animated = maxOf(sky.rain, sky.drizzle, sky.snow, sky.fog, sky.storm) > .005f
+            if (!animated && sky.light <= .005f) return@onDrawWithContent
+            // Reading the clock redraws this surface on every tick: only do it while something moves.
+            val time = if (animated && weather.moving) weather.clock.seconds else 0.0
             val touch = contact.value
             val age = touch?.let { (time - it.at).toFloat() } ?: 99f
             val frost = sky.snow * strength

@@ -1,5 +1,6 @@
 package com.magma.player.ui.components
 
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -281,7 +282,8 @@ internal fun VinylTurntable(
                 label = "Vinyl change",
             ) { model ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    RecordPlate(Modifier.fillMaxSize())
+                    // Static grooves: draw them once and let the GPU reuse the picture.
+                    RecordPlate(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen })
                     Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = angle }) {
                         val radius = size.minDimension
                         repeat(17) { index ->
@@ -302,7 +304,7 @@ internal fun VinylTurntable(
                         )
                     }
                     // Reflection and spindle stay fixed relative to the platter.
-                    Canvas(Modifier.fillMaxSize().drawWithCache {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
                         val radius = size.minDimension * .327f
                         val shine = Brush.sweepGradient(listOf(Color.Transparent, Color(0x288B9CBC),
                             Color.Transparent, Color(0x33C9A97E), Color.Transparent), center = Offset(size.width / 2f, size.height / 2f))

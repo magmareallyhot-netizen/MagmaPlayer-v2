@@ -1,5 +1,7 @@
 package com.magma.player.ui.atmosphere
 
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.feedback.Switch
 import com.magma.player.ui.feedback.OutlinedButton
 
 import com.magma.player.ui.feedback.TextButton
@@ -21,7 +23,6 @@ import com.magma.player.ui.theme.MagmaDesign
 import com.magma.player.ui.theme.magmaSurface
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -197,7 +198,7 @@ fun AtmosphereSettingsScreen(manager: MagmaWeatherManager, state: WeatherUiState
             val selected = settings.theme == theme
             val choose = { manager.change { it.copy(theme = theme) } }
             Row(
-                Modifier.fillMaxWidth().magmaSurface().tactileSelectable(selected, role = Role.RadioButton, onClick = choose).padding(horizontal = 12.dp),
+                Modifier.fillMaxWidth().magmaSurface(refract = false, fill = MagmaPanel).tactileSelectable(selected, role = Role.RadioButton, onClick = choose).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(end = 12.dp))
@@ -247,7 +248,7 @@ fun AtmosphereSettingsScreen(manager: MagmaWeatherManager, state: WeatherUiState
 @Composable
 private fun AtmospherePanel(content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().magmaSurface().padding(16.dp),
+        Modifier.fillMaxWidth().magmaSurface(refract = false, fill = MagmaPanel).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
         content = content,
     )

@@ -83,7 +83,7 @@ internal object MagmaDesign {
         Color(0xFF754B67), Color(0xFF476A6C), Color(0xFF875745),
     )
     val ArtworkDark = Color(0xFF100D14)
-    val WaveformUnplayed = Color(0xFF767581)
+    val WaveformUnplayed = Color(0xFFA5A4B0)
 
     fun surfaces(style: MagmaStyle): MagmaSurfaceTokens = when (style) {
         MagmaStyle.LIQUID_GLASS -> MagmaSurfaceTokens(GlassFallback, Glass, GlassRim, InnerShadow, FrostedActive)

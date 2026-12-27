@@ -1,8 +1,9 @@
 package com.magma.player.ui.screens
 
+import com.magma.player.ui.feedback.Switch
+import com.magma.player.ui.theme.MagmaPanel
 import com.magma.player.ui.navigation.LocalDockInset
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.widthIn
@@ -41,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Slider
 import com.magma.player.ui.feedback.TextButton
 import androidx.compose.ui.platform.LocalContext
@@ -157,7 +157,7 @@ private fun SettingsGroup(
     expanded: Boolean, toggle: () -> Unit, content: @Composable ColumnScope.() -> Unit,
 ) {
     val state = stringResource(if (expanded) R.string.settings_collapse else R.string.settings_expand)
-    Column(Modifier.widthIn(max = 660.dp).fillMaxWidth().magmaSurface().background(Color(0xB3151118))) {
+    Column(Modifier.widthIn(max = 660.dp).fillMaxWidth().magmaSurface(refract = false, fill = MagmaPanel)) {
         Row(
             Modifier.fillMaxWidth().semantics { stateDescription = state }.tactileClickable(toggle)
                 .padding(horizontal = 16.dp, vertical = 15.dp),

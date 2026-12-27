@@ -1,20 +1,16 @@
 package com.magma.player.ui.navigation
 
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import com.magma.player.data.model.Track
-import com.magma.player.ui.theme.LocalDockBackdrop
 import androidx.annotation.StringRes
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -126,6 +122,8 @@ object Routes {
     fun playlist(id: Long) = "playlist/$id"
 }
 
+private val DockGap = 7.dp
+
 private data class BottomItem(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val bottomItems = listOf(
@@ -175,7 +173,7 @@ fun MagmaNavHost(playerRequests: Flow<Unit>, language: String, onLanguageChange:
         chosenMode = mode
         appearance.savePlayerMode(mode)
     }
-    val capture = rememberGraphicsLayer()
+    val capture = rememberGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen }
     val backdrop = capture.takeIf {
         style == MagmaStyle.LIQUID_GLASS
     }
@@ -276,18 +274,11 @@ private fun MagmaNavigation(
     var dockHeight by remember { mutableIntStateOf(0) }
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val inset = if (dockVisible) with(density) { dockHeight.toDp() } + navInset + 10.dp else 0.dp
-    val pageLayer = rememberGraphicsLayer()
-    val capturePage = dockVisible && style == MagmaStyle.LIQUID_GLASS && LocalView.current.isHardwareAccelerated
-    var pageOrigin by remember { mutableStateOf(Offset.Zero) }
-    val pageCapture = if (capturePage) Modifier.onGloballyPositioned { pageOrigin = it.positionInRoot() }
-        .drawWithContent {
-            pageLayer.record(size = androidx.compose.ui.unit.IntSize(
-                (size.width + pageOrigin.x).toInt().coerceAtLeast(1),
-                (size.height + pageOrigin.y).toInt().coerceAtLeast(1))) {
-                translate(pageOrigin.x, pageOrigin.y) { this@drawWithContent.drawContent() }
-            }
-            translate(-pageOrigin.x, -pageOrigin.y) { drawLayer(pageLayer) }
-        } else Modifier
+    // Pages end behind the middle of the dock, so nothing shows through or below it.
+    val pageClip = if (dockVisible) Modifier.drawWithContent {
+        val covered = dockHeight / 2f + (navInset + DockGap).toPx()
+        clipRect(bottom = size.height - covered) { this@drawWithContent.drawContent() }
+    } else Modifier
     val direction = if (androidx.compose.ui.platform.LocalLayoutDirection.current ==
         androidx.compose.ui.unit.LayoutDirection.Ltr) 1 else -1
 
@@ -317,7 +308,7 @@ private fun MagmaNavigation(
                     fadeOut(tween(if (motion) MagmaMotionTokens.PageExit else MagmaMotionTokens.ReducedFade)) +
                         slideOutHorizontally(tween(if (motion) 245 else 0, easing = FastOutSlowInEasing)) { if (motion) -slide * it / 16 else 0 }
                 },
-                modifier = Modifier.fillMaxSize().then(pageCapture)
+                modifier = Modifier.fillMaxSize().then(pageClip)
                     .then(if (playerOpen) Modifier.navigationBarsPadding() else Modifier).nestedScroll(dockScroll),
             ) {
                 composable(Routes.HOME) {
@@ -423,18 +414,16 @@ private fun MagmaNavigation(
         ) {
             val dockVisibility = this
             val glassShape = MagmaDesign.shape(style, large = true)
-            CompositionLocalProvider(LocalDockBackdrop provides pageLayer.takeIf { capturePage }) {
-                Column(
-                    Modifier.fillMaxWidth().navigationBarsPadding()
-                        .padding(horizontal = MagmaDesign.DockInset, vertical = 7.dp)
-                        .onSizeChanged { dockHeight = it.height }
-                        .shadow(11.dp, glassShape, clip = false)
-                        .magmaSurface(glassShape, sampleAtmosphere = true),
-                ) {
-                    MiniPlayer(viewModel = playerViewModel, onClick = openPlayer,
-                        shared = sharedVinyl.takeIf { launchArtwork == null }, visibility = dockVisibility)
-                    MagmaBottomBar(currentRoute, navController)
-                }
+            Column(
+                Modifier.fillMaxWidth().navigationBarsPadding()
+                    .padding(horizontal = MagmaDesign.DockInset, vertical = DockGap)
+                    .onSizeChanged { dockHeight = it.height }
+                    .shadow(11.dp, glassShape, clip = false)
+                    .magmaSurface(glassShape, sampleAtmosphere = true),
+            ) {
+                MiniPlayer(viewModel = playerViewModel, onClick = openPlayer,
+                    shared = sharedVinyl.takeIf { launchArtwork == null }, visibility = dockVisibility)
+                MagmaBottomBar(currentRoute, navController)
             }
         }
     }

@@ -68,7 +68,13 @@ internal fun MagmaWaveform(
     LaunchedEffect(identity, lifecycle, motion, playing) {
         if (motion && playing) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) withFrameNanos { head.longValue = positionReader() }
+                var last = 0L
+                while (true) withFrameNanos { frame ->
+                    if (frame - last >= 30_000_000L) {
+                        head.longValue = positionReader()
+                        last = frame
+                    }
+                }
             }
         }
     }

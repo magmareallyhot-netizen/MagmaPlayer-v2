@@ -1,5 +1,11 @@
 package com.magma.player.ui.atmosphere
 
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import kotlin.math.ceil
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -38,7 +44,9 @@ internal fun groveSeason(epochSeconds: Long, zone: ZoneId, latitude: Double?): G
 
 internal const val SUN_Y = .082f
 
-internal class FujiLandscape {
+internal class FujiLandscape(
+    private val wood: GraphicsLayer, private val leaves: GraphicsLayer, private val moon: GraphicsLayer,
+) {
     private val random = Random(7372)
     private data class Bough(val start: Offset, val elbow: Offset, val end: Offset, val radius: Float)
     private data class Foliage(val point: Offset, val radius: Float, val shade: Int)
@@ -70,7 +78,14 @@ internal class FujiLandscape {
         GroveSeason.AUTUMN to listOf(Color(0xFF7F3029), Color(0xFFB05D35), Color(0xFFCF7537), Color(0xFFF7A859), Color(0xFFC94337)),
     )
 
+    private val treeBounds: Rect
+    private var treeKey: Any? = null
+    private var moonKey: Any? = null
+
     init {
+        wood.compositingStrategy = CompositingStrategy.Offscreen
+        leaves.compositingStrategy = CompositingStrategy.Offscreen
+        moon.compositingStrategy = CompositingStrategy.Offscreen
         branch(Offset(36f, 365f), 120f, -1.39f, 14f, 5)
         foliage.forEachIndexed { index, bud ->
             val shape = androidx.compose.ui.geometry.Rect(bud.point, bud.radius)
@@ -79,6 +94,9 @@ internal class FujiLandscape {
             if (bud.shade == 3) glints.addOval(androidx.compose.ui.geometry.Rect(
                 bud.point + Offset(-.42f, -.52f), bud.radius * .43f))
         }
+        val points = boughs.flatMap { listOf(it.start, it.elbow, it.end) }
+        treeBounds = Rect(points.minOf { it.x }, points.minOf { it.y }, points.maxOf { it.x }, points.maxOf { it.y })
+            .inflate(28f) // room for leaves and branch thickness
     }
 
     private fun branch(start: Offset, length: Float, angle: Float, width: Float, depth: Int) {
@@ -146,39 +164,51 @@ internal class FujiLandscape {
             }
             val treeScale = minOf(w / 245f, h * .57f / 365f)
             val base = Offset(-treeScale * 23f + shift.x * w * .65f, h * 1.006f - 365f * treeScale + shift.y * h * .44f)
-            withTransformCompat(base, treeScale) {
-                val wood = lerp(Color(0xFF17131D), Color(0xFF4B312F), sky.day)
-                val edge = lerp(Color(0xFF3D3546), Color(0xFF91664E), sky.day)
-                silhouettes.forEachIndexed { index, shape ->
-                    drawPath(shape, wood)
-                    val bough = boughs[index]
-                    if (index % (if (low) 3 else 2) == 0 && bough.radius >= .80f) {
-                        drawLine(edge, bough.elbow, bough.end, strokeWidth = bough.radius * .23f, alpha = .64f)
-                    }
-                }
-                val palette = palettes[season]
-                if (palette != null) {
-                    val depth = .50f + sky.day * .50f
-                    val sway = sin(time * .58).toFloat() * .70f
-                    val canopy = if (low) sparseCrown else crown
-                    for (shade in canopy.indices) {
-                        withTransform({ translate(sway * (1f + shade * .19f), 0f) }) {
-                            drawPath(canopy[shade], palette[shade], alpha = depth * .86f)
-                        }
-                    }
-                    if (!low) withTransform({ translate(sway * 1.57f, 0f) }) {
-                        drawPath(glints, palette[3], alpha = depth * .59f)
-                    }
-                } else if (sky.snow > .07f) {
-                    for (i in boughs.indices step 4) {
-                        val bough = boughs[i]
-                        if (bough.radius > 1f) drawLine(Color(0xFFE1EAF2),
-                            bough.elbow - Offset(0f, bough.radius * .37f), bough.end - Offset(0f, bough.radius * .35f),
-                            bough.radius * .54f, alpha = sky.snow * .60f)
-                    }
+            val bark = lerp(Color(0xFF17131D), Color(0xFF4B312F), sky.day)
+            val edge = lerp(Color(0xFF3D3546), Color(0xFF91664E), sky.day)
+            val palette = palettes[season]
+            val area = IntSize(ceil(treeBounds.width * treeScale).toInt().coerceAtLeast(1),
+                ceil(treeBounds.height * treeScale).toInt().coerceAtLeast(1))
+            val inLayer = treeBounds.topLeft * -treeScale
+            val key = listOf(area, sky.day, sky.snow, season, low)
+            if (key != treeKey) {
+                treeKey = key
+                wood.record(size = area) { withTransformCompat(inLayer, treeScale) { branches(bark, edge, sky, palette == null, low) } }
+                if (palette != null) leaves.record(size = area) {
+                    withTransformCompat(inLayer, treeScale) { canopy(palette, sky, low) }
                 }
             }
+            withTransform({ translate(base.x - inLayer.x, base.y - inLayer.y) }) {
+                drawLayer(wood)
+                if (palette != null) withTransform({ translate(sin(time * .58).toFloat() * treeScale, 0f) }) { drawLayer(leaves) }
+            }
         }
+
+    private fun DrawScope.branches(bark: Color, edge: Color, sky: AtmosphereProfile, bare: Boolean, low: Boolean) {
+        silhouettes.forEachIndexed { index, shape ->
+            drawPath(shape, bark)
+            val bough = boughs[index]
+            if (index % (if (low) 3 else 2) == 0 && bough.radius >= .80f) {
+                drawLine(edge, bough.elbow, bough.end, strokeWidth = bough.radius * .23f, alpha = .64f)
+            }
+        }
+        if (bare && sky.snow > .07f) {
+            for (i in boughs.indices step 4) {
+                val bough = boughs[i]
+                if (bough.radius > 1f) drawLine(Color(0xFFE1EAF2),
+                    bough.elbow - Offset(0f, bough.radius * .37f), bough.end - Offset(0f, bough.radius * .35f),
+                    bough.radius * .54f, alpha = sky.snow * .60f)
+            }
+        }
+    }
+
+    private fun DrawScope.canopy(palette: List<Color>, sky: AtmosphereProfile, low: Boolean) {
+        val depth = .50f + sky.day * .50f
+        (if (low) sparseCrown else crown).forEachIndexed { shade, path ->
+            drawPath(path, palette[shade], alpha = depth * .86f)
+        }
+        if (!low) drawPath(glints, palette[3], alpha = depth * .59f)
+    }
 
     fun moon(scope: DrawScope, sky: AtmosphereProfile, age: Double, shift: Offset) = with(scope) {
         val brightness = sky.stars * (1f - sky.clouds * .81f) * (1f - sky.fog * .83f)
@@ -186,6 +216,17 @@ internal class FujiLandscape {
         val p = Offset(size.width * (.91f + shift.x * .27f), size.height * (.103f + shift.y * .20f))
         val radius = size.minDimension * .030f
         if (radius < 1f) return@with
+        // Its hundred craters only need painting again when the light or the phase changes.
+        val reach = ceil(radius * 4.5f)
+        val key = Triple(radius, brightness, age)
+        if (key != moonKey) {
+            moonKey = key
+            moon.record(size = IntSize(reach.toInt() * 2, reach.toInt() * 2)) { moonFace(Offset(reach, reach), radius, brightness, age) }
+        }
+        translate(p.x - reach, p.y - reach) { drawLayer(moon) }
+    }
+
+    private fun DrawScope.moonFace(p: Offset, radius: Float, brightness: Float, age: Double) {
         val illumination = .5f - .5f * cos(age * 2 * PI).toFloat()
         val glow = Brush.radialGradient(listOf(Color(0x8B99BFFF), Color(0x3B688FC6), Color.Transparent),
             center = p, radius = radius * 4.5f)

@@ -1,5 +1,8 @@
 package com.magma.player.ui.components
 
+import androidx.compose.ui.draw.drawBehind
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.theme.MagmaTrack
 import androidx.compose.ui.res.stringResource
 import com.magma.player.ui.navigation.trackArtworkMotion
 import androidx.compose.foundation.background
@@ -53,7 +56,6 @@ import coil.compose.AsyncImage
 import com.magma.player.ui.atmosphere.artworkDepth
 import com.magma.player.R
 import com.magma.player.data.model.Track
-import com.magma.player.ui.theme.MagmaDeep
 import com.magma.player.ui.theme.MagmaEmber
 import com.magma.player.ui.theme.MagmaOrange
 import com.magma.player.ui.theme.MagmaRed
@@ -243,7 +245,7 @@ fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 4.dp),
+            .padding(start = MagmaDesign.ScreenMargin, end = MagmaDesign.ScreenMargin - 8.dp, top = 20.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -310,7 +312,7 @@ fun InfoChip(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(MagmaDeep)
+            .background(MagmaPanel)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
@@ -329,22 +331,17 @@ fun InfoChip(label: String, value: String, modifier: Modifier = Modifier) {
 
 /** Gradient bar used under the mini player to hint at the playback progress. */
 @Composable
-fun ProgressLine(position: Float, modifier: Modifier = Modifier) {
-    Box(
+fun ProgressLine(position: () -> Float, modifier: Modifier = Modifier) {
+    Spacer(
         modifier = modifier
             .fillMaxWidth()
             .height(2.dp)
-            .background(MagmaDeep)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(position.coerceIn(0f, 1f))
-                .height(2.dp)
-                .background(
-                    Brush.horizontalGradient(listOf(MagmaRed, MagmaOrange))
-                )
-        )
-    }
+            .drawBehind {
+                drawRect(MagmaTrack)
+                val done = size.width * position().coerceIn(0f, 1f)
+                if (done >= 1f) drawRect(Brush.horizontalGradient(listOf(MagmaRed, MagmaOrange), endX = done), size = size.copy(width = done))
+            }
+    )
 }
 
 @Composable

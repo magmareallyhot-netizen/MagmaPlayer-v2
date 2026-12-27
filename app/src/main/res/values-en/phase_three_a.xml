@@ -14,4 +14,9 @@
     <string name="queue_removed">Track removed from queue</string>
     <string name="queue_undo">Undo</string>
     <string name="player_track_error">This file could not be played.</string>
+    <string name="lyrics_title">Lyrics</string>
+    <string name="lyrics_empty">No lyrics for this song</string>
+    <string name="lyrics_empty_detail">Lyrics show up by themselves when they are saved in the song. You can also add an .lrc (timed) or .txt file.</string>
+    <string name="lyrics_import">Add lyrics</string>
+    <string name="lyrics_import_failed">This file has no readable lyrics.</string>
 </resources>

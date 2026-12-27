@@ -14,4 +14,9 @@
     <string name="queue_removed">Pista quitada de la cola</string>
     <string name="queue_undo">Deshacer</string>
     <string name="player_track_error">No se pudo reproducir el archivo.</string>
+    <string name="lyrics_title">Letra de la canción</string>
+    <string name="lyrics_empty">No hay letra para esta canción</string>
+    <string name="lyrics_empty_detail">La letra aparece sola si está guardada en la canción. También puedes añadir un archivo .lrc (sincronizado) o .txt.</string>
+    <string name="lyrics_import">Añadir letra</string>
+    <string name="lyrics_import_failed">Este archivo no contiene una letra legible.</string>
 </resources>

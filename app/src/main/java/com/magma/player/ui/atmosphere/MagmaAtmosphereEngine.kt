@@ -1,8 +1,14 @@
 package com.magma.player.ui.atmosphere
 
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.ceil
+import androidx.compose.ui.graphics.graphicsLayer
+import com.magma.player.ui.theme.LocalSceneFrame
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +61,7 @@ fun AtmosphereScene(
     val moving = resumed && motion && settings.enabled
     val depth = AtmosphereEffect.DEPTH in settings.effects
     val tilt = rememberMagmaTilt(moving && depth, settings.parallax)
+    val sceneTilt = remember { mutableStateOf(Offset.Zero) }
     val clock = remember { WeatherClock() }
     val speed by rememberUpdatedState(settings.speed)
     val scrollInput by rememberUpdatedState(scroll)
@@ -80,12 +87,14 @@ fun AtmosphereScene(
     }
     LaunchedEffect(moving, settings.reducePerformance) {
         if (!moving) return@LaunchedEffect
-        val budget = if (settings.reducePerformance) 30_000_000L else 15_000_000L
+        // The backdrop drifts slowly: about 30 fps looks the same and leaves the GPU free for scrolling.
+        val budget = if (settings.reducePerformance) 45_000_000L else 30_000_000L
         var last = withFrameNanos { it }
         while (true) {
             withFrameNanos { frame ->
                 if (frame - last >= budget) {
                     val delta = (frame - last).coerceAtMost(70_000_000L) / 1e9
+                    sceneTilt.value = tilt.value
                     clock.advance(delta, speed, current.value, scrollInput?.value ?: 0f)
                     last = frame
                 }
@@ -99,8 +108,13 @@ fun AtmosphereScene(
         else SurfaceWeatherFrame(current, clock, moving, settings.surfaceWeather.strength)
     }
     val colliders = remember { WeatherColliders() }
-    val frontWeather = remember { NearWeather() }
-    val scenery = remember { FujiLandscape() }
+    val solarLayer = rememberGraphicsLayer()
+    val nearWeather = remember(solarLayer) { NearWeather(solarLayer) }
+    val veilLayer = rememberGraphicsLayer()
+    val moonLayer = rememberGraphicsLayer()
+    val woodLayer = rememberGraphicsLayer()
+    val leafLayer = rememberGraphicsLayer()
+    val scenery = remember(woodLayer, leafLayer, moonLayer) { FujiLandscape(woodLayer, leafLayer, moonLayer) }
     val terrain = ImageBitmap.imageResource(R.drawable.fuji_terrain)
     val season = remember(state.now, state.snapshot, settings.city) {
         groveSeason(state.now, state.snapshot?.zone ?: ZoneId.systemDefault(),
@@ -109,15 +123,18 @@ fun AtmosphereScene(
     val moonAge = cycle((state.now - 947182440) / (29.53059 * 86_400.0))
     val precipitation = remember(colliders) { ScreenPrecipitation(colliders) }
     var origin by remember { mutableStateOf(Offset.Zero) }
+    val sceneFrame = remember(clock) { { clock.seconds; current.value; sceneTilt.value; emberBoost.floatValue; Unit } }
     CompositionLocalProvider(
         LocalWeatherSurface provides localSurface,
+        LocalSceneFrame provides sceneFrame,
         LocalMagmaMotion provides motion,
         LocalMagmaTilt provides tilt,
         LocalWeatherColliders provides colliders.takeIf { settings.enabled && depth },
     ) {
         val pieces = remember { makeParticles() }
         val low = settings.reducePerformance
-        Box(Modifier.fillMaxSize().clipToBounds().background(MagmaDeep)
+        // No background here: the scene is opaque and covers all of it, on top of the window colour.
+        Box(Modifier.fillMaxSize().clipToBounds()
             .onGloballyPositioned { origin = it.positionInRoot() }
             .rainGlass(current, clock, if (settings.enabled && depth) settings.surfaceWeather.strength else 0f,
                 moving, settings.reducePerformance)) {
@@ -126,29 +143,36 @@ fun AtmosphereScene(
                 val view = LocalView.current
                 val hardware = view.isHardwareAccelerated
                 val renderer = remember(hardware, low, skyLayer) { weatherSky(hardware, low, skyLayer) }
-                Box(Modifier.matchParentSize().drawWithCache {
+                Box(Modifier.matchParentSize().graphicsLayer { }.drawWithCache {
                     val ember = Brush.radialGradient(
                         0f to Color(0xFFFF661C), .37f to Color(0x62CD411E), 1f to Color.Transparent,
                         center = Offset(size.width * .17f, size.height * .95f),
                         radius = (size.width * .85f).coerceAtLeast(1f),
                     )
                      val scrim = Brush.verticalGradient(
-                        0f to Color(0x65040508), .27f to Color(0x4D040508),
-                        .69f to Color(0x5906060A), 1f to Color(0x9406060A),
+                        0f to Color(0x8C040508), .27f to Color(0x80040508),
+                        .69f to Color(0x8C06060A), 1f to Color(0xB306060A),
                     )
                     val drawScene: DrawScope.() -> Unit = {
                         val sky = current.value
                         val time = if (motion) clock.seconds else 0.0
-                        val shift = tilt.value * .042f - Offset(0f, if (depth && motion) clock.scroll * .024f else 0f)
+                        val shift = sceneTilt.value * .042f - Offset(0f, if (depth && motion) clock.scroll * .024f else 0f)
                         val flash = if (moving) weatherFlash(time, sky.storm) else 0f
                         renderer.draw(this, sky, clock, time, shift, flash)
                         drawStars(pieces, sky, time, shift, low)
                         scenery.moon(this, sky, moonAge.toDouble(), shift)
                         scenery.terrain(this, terrain, sky, season, shift, time, low)
                         scenery.drift(this, sky, season, time, clock.windX, shift, front = false, low)
-                        val glow = sky.embers * (.88f + .12f * sin(cycle(time / 7.0) * (2 * PI).toFloat()))
-                        drawRect(ember, alpha = (glow + glow * emberBoost.floatValue).coerceIn(0f, 1f))
-                        drawRect(scrim, alpha = (.58f + sky.day * .28f + sky.fog * .12f).coerceIn(0f, 1f))
+                        // Sunbeams and near clouds stay behind the interface: over it they washed out the text.
+                        // All of them are soft, so they are merged small and cross the full screen only once.
+                        drawSoft(veilLayer) {
+                            nearWeather.draw(this, sky, clock, time,
+                                if (depth) sceneTilt.value * .105f - Offset(0f, if (motion) clock.scroll * .041f else 0f) else Offset.Zero,
+                                low)
+                            val glow = sky.embers * (.88f + .12f * sin(cycle(time / 7.0) * (2 * PI).toFloat()))
+                            drawRect(ember, alpha = (glow + glow * emberBoost.floatValue).coerceIn(0f, 1f))
+                            drawRect(scrim, alpha = (.58f + sky.day * .28f + sky.fog * .12f).coerceIn(0f, 1f))
+                        }
                         drawParticles(pieces, sky, clock, time, shift, low, foreground = false, depth)
                     }
                     onDrawBehind {
@@ -179,12 +203,11 @@ fun AtmosphereScene(
             }
             content()
             if (settings.enabled && depth) {
-                Box(Modifier.matchParentSize().drawWithCache {
+                Box(Modifier.matchParentSize().graphicsLayer { }.drawWithCache {
                     onDrawBehind {
                         val time = if (motion) clock.seconds else 0.0
                         val sky = current.value
-                        val parallax = tilt.value * .105f - Offset(0f, if (motion) clock.scroll * .041f else 0f)
-                        frontWeather.draw(this, sky, clock, time, parallax, low)
+                        val parallax = sceneTilt.value * .105f - Offset(0f, if (motion) clock.scroll * .041f else 0f)
                         drawParticles(pieces, sky, clock, time, parallax, low, foreground = true, depth = true)
                         precipitation.draw(this, sky, time, moving, low, origin)
                         scenery.drift(this, sky, season, time, clock.windX, parallax, front = true, low)
@@ -193,6 +216,23 @@ fun AtmosphereScene(
             }
         }
     }
+}
+
+/** Draws [block] at a quarter of the resolution, then stretches it: only for shapes without sharp edges. */
+private fun DrawScope.drawSoft(layer: GraphicsLayer, block: DrawScope.() -> Unit) {
+    val full = size
+    val small = IntSize(ceil(full.width / 4f).toInt().coerceAtLeast(1), ceil(full.height / 4f).toInt().coerceAtLeast(1))
+    layer.compositingStrategy = CompositingStrategy.Offscreen
+    layer.record(size = small) {
+        scale(small.width / full.width, small.height / full.height, Offset.Zero) {
+            // The block keeps working in full-size coordinates.
+            val previous = drawContext.size
+            drawContext.size = full
+            block()
+            drawContext.size = previous
+        }
+    }
+    scale(full.width / small.width, full.height / small.height, Offset.Zero) { drawLayer(layer) }
 }
 
 private data class Particle(val x: Float, val y: Float, val near: Float, val speed: Float)

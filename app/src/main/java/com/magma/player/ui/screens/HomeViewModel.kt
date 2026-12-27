@@ -1,5 +1,7 @@
 package com.magma.player.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.magma.player.data.model.AlbumEntry
@@ -31,9 +33,7 @@ class HomeViewModel @Inject constructor(
     val isLoaded: StateFlow<Boolean> = library.isLoaded
     val scanError: StateFlow<String?> = library.scanError
 
-    private val _hasPermission =
-        kotlinx.coroutines.flow.MutableStateFlow(library.hasAudioPermission())
-    val hasPermission: StateFlow<Boolean> = _hasPermission
+    val hasPermission: StateFlow<Boolean> = library.hasPermission
 
     val recent: StateFlow<List<Track>> = combine(recentRepository.recent, library.musicOnly, library.tracks) { recent, musicOnly, visible ->
         if (!musicOnly) recent else {
@@ -48,14 +48,15 @@ class HomeViewModel @Inject constructor(
 
     val albums: StateFlow<List<AlbumEntry>> = tracks
         .map { LibraryIndex.albums(it) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val artists: StateFlow<List<ArtistEntry>> = tracks
         .map { LibraryIndex.artists(it) }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun refresh() {
-        _hasPermission.value = library.hasAudioPermission()
         library.refresh()
     }
 

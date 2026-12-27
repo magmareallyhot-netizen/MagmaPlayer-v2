@@ -1,5 +1,24 @@
 package com.magma.player.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.zIndex
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.Lyrics
+import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.magma.player.ui.components.LyricsPanel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -107,7 +126,6 @@ import com.magma.player.ui.theme.MagmaRed
 import com.magma.player.ui.theme.MagmaSurface
 import com.magma.player.ui.theme.MagmaTextPrimary
 import com.magma.player.ui.theme.MagmaTextSecondary
-import com.magma.player.ui.theme.MagmaTextTertiary
 import com.magma.player.util.formatBitDepth
 import com.magma.player.util.formatBitrate
 import com.magma.player.util.formatChannels
@@ -131,7 +149,8 @@ fun NowPlayingScreen(
 ) {
     val track by viewModel.currentTrack.collectAsStateWithLifecycle()
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    // Ticks twice a second: read it only inside the small parts that show it, or the whole screen is rebuilt.
+    val positionState = viewModel.positionMs.collectAsStateWithLifecycle()
     val duration by viewModel.durationMs.collectAsStateWithLifecycle()
     val queue by viewModel.queue.collectAsStateWithLifecycle()
     val activeEntry by viewModel.activeEntry.collectAsStateWithLifecycle()
@@ -145,6 +164,20 @@ fun NowPlayingScreen(
 
     var showQueue by remember { mutableStateOf(false) }
     var showInfo by remember { mutableStateOf(false) }
+    var showLyrics by rememberSaveable { mutableStateOf(false) }
+    val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // The song may change while the file picker is open: remember which one asked.
+    var lyricsFor by remember { mutableStateOf<Track?>(null) }
+    val lyricsPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
+        val target = lyricsFor ?: track
+        if (picked != null && target != null) viewModel.importLyrics(target, picked) {
+            Toast.makeText(context, R.string.lyrics_import_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+    // Phones have no common type for .lrc files, so every file is offered.
+    val pickLyrics = { lyricsFor = track; lyricsPicker.launch(arrayOf("*/*")) }
+    BackHandler(enabled = showLyrics) { showLyrics = false }
     var scrubbing by remember(track?.uri) { mutableStateOf<Float?>(null) }
     val motion = LocalMagmaMotion.current
     val style = LocalMagmaStyle.current
@@ -178,21 +211,28 @@ fun NowPlayingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         /* ---- top bar ---- */
+        // With the lyrics open the record passes behind the buttons, so each gets a dark plate.
+        val plate = if (!showLyrics) Modifier else Modifier.drawBehind { drawCircle(Color(0x8F0B0A10), 20.dp.toPx()) }
         Row(
             modifier = Modifier
+                .zIndex(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = { if (showLyrics) showLyrics = false else onBack() }, modifier = plate) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.navigate_up),
                     tint = MagmaTextPrimary,
                 )
             }
+            // On the left, clear of the tonearm.
+            if (track != null && showLyrics && lyrics?.lines?.isNotEmpty() == true) IconButton(onClick = pickLyrics, modifier = plate) {
+                Icon(Icons.Filled.UploadFile, stringResource(R.string.lyrics_import), tint = MagmaTextPrimary)
+            }
             Text(
-                text = stringResource(R.string.nav_now_playing),
+                text = if (showLyrics) "" else stringResource(R.string.nav_now_playing),
                 style = MaterialTheme.typography.labelLarge,
                 color = MagmaTextSecondary,
                 letterSpacing = 3.sp,
@@ -212,10 +252,16 @@ fun NowPlayingScreen(
                         },
                     ).padding(vertical = 12.dp),
             )
-            if (gestureMode && track != null) {
+            if (track != null) {
+                IconButton(onClick = { showLyrics = !showLyrics }, modifier = plate) {
+                    Icon(Icons.Filled.Lyrics, stringResource(R.string.lyrics_title),
+                        tint = if (showLyrics) MagmaOrange else MagmaTextPrimary)
+                }
+            }
+            if (gestureMode && track != null && !showLyrics) {
                 GesturePlaybackOptions(shuffle, repeatMode, viewModel::toggleShuffle, viewModel::cycleRepeat)
             }
-            IconButton(onClick = onOpenEqualizer) {
+            IconButton(onClick = onOpenEqualizer, modifier = plate) {
                 Icon(
                     imageVector = Icons.Filled.GraphicEq,
                     contentDescription = stringResource(R.string.nav_equalizer),
@@ -236,6 +282,86 @@ fun NowPlayingScreen(
 
         val current = track ?: return@Column
 
+        val titles: @Composable () -> Unit = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = current.title,
+                    modifier = if (motion) Modifier.basicMarquee() else Modifier,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MagmaTextPrimary,
+                    maxLines = if (motion) 1 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = listOf(current.artist, current.album)
+                        .filter { it.isNotBlank() && it != "Sconosciuto" }
+                        .joinToString("  ·  "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MagmaTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        val progress: @Composable () -> Unit = {
+            val position = positionState.value
+            Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+                MagmaWaveform(
+                    track = current,
+                    sampledPositionMs = position,
+                    durationMs = duration,
+                    scrubbing = scrubbing,
+                    positionNow = viewModel.controller::positionForDrawing,
+                    playing = isPlaying,
+                    onChange = { scrubbing = it },
+                    onSeek = {
+                        val target = scrubbing
+                        scrubbing = null
+                        if (target != null) viewModel.seekTo(msFromProgress(target, duration))
+                    },
+                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = formatDuration(position),
+                        style = MaterialTheme.typography.bodySmall.tabularFigures(),
+                        color = MagmaTextSecondary,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = formatRemaining(position, duration),
+                        style = MaterialTheme.typography.bodySmall.tabularFigures(),
+                        color = MagmaTextSecondary,
+                    )
+                }
+            }
+        }
+
+        if (showLyrics) {
+            LyricsLayout(
+                vinyl = { modifier ->
+                    VinylTurntable(
+                        track = current, entry = activeEntry, playback = playback, slow = slowVinyl,
+                        progress = scrubbing ?: progressOf(positionState.value, duration),
+                        onToggle = viewModel::togglePlayPause, onNext = viewModel::next,
+                        onPrevious = viewModel::skipToPreviousTrack, modifier = modifier,
+                    )
+                },
+                panel = { modifier ->
+                    LyricsPanel(lyrics, viewModel.controller::positionForDrawing, viewModel::seekTo, pickLyrics, modifier)
+                },
+                titles = titles, progress = progress,
+            )
+            return@Column
+        }
+
         LazyColumn(
             modifier = Modifier.widthIn(max = 680.dp).fillMaxSize(),
             contentPadding = PaddingValues(bottom = MagmaDesign.SectionGap),
@@ -252,7 +378,7 @@ fun NowPlayingScreen(
                 ) {
                     VinylTurntable(
                         track = current, entry = activeEntry, playback = playback, slow = slowVinyl,
-                        progress = scrubbing ?: progressOf(position, duration),
+                        progress = scrubbing ?: progressOf(positionState.value, duration),
                         onToggle = viewModel::togglePlayPause, onNext = viewModel::next,
                         onPrevious = viewModel::skipToPreviousTrack,
                         shared = shared, visibility = visibility, artworkKey = artworkKey,
@@ -261,69 +387,8 @@ fun NowPlayingScreen(
                 }
             }
 
-            /* ---- titles ---- */
-            item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = current.title,
-                        modifier = if (motion) Modifier.basicMarquee() else Modifier,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MagmaTextPrimary,
-                        maxLines = if (motion) 1 else 2,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = listOf(current.artist, current.album)
-                            .filter { it.isNotBlank() && it != "Sconosciuto" }
-                            .joinToString("  ·  "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MagmaTextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-
-            /* ---- progress ---- */
-            item {
-                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    MagmaWaveform(
-                        track = current,
-                        sampledPositionMs = position,
-                        durationMs = duration,
-                        scrubbing = scrubbing,
-                        positionNow = viewModel.controller::positionForDrawing,
-                        playing = isPlaying,
-                        onChange = { scrubbing = it },
-                        onSeek = {
-                            val target = scrubbing
-                            scrubbing = null
-                            if (target != null) viewModel.seekTo(msFromProgress(target, duration))
-                        },
-                    )
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = formatDuration(position),
-                            style = MaterialTheme.typography.bodySmall.tabularFigures(),
-                            color = MagmaTextSecondary,
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = formatRemaining(position, duration),
-                            style = MaterialTheme.typography.bodySmall.tabularFigures(),
-                            color = MagmaTextSecondary,
-                        )
-                    }
-                }
-            }
+            item { titles() }
+            item { progress() }
 
             /* ---- transport controls ---- */
             if (!gestureMode) item {
@@ -599,7 +664,7 @@ private fun AudioInfoPanel(
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.audio_info_disclaimer),
                 style = MaterialTheme.typography.bodySmall,
-                color = MagmaTextTertiary,
+                color = MagmaTextSecondary,
                 lineHeight = 18.sp,
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -645,5 +710,42 @@ private fun InfoRow(label: String, value: String) {
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+/** A record rising out of the top edge of the screen, the words in the middle, title and time at the bottom. */
+@Composable
+private fun LyricsLayout(
+    vinyl: @Composable (Modifier) -> Unit,
+    panel: @Composable (Modifier) -> Unit,
+    titles: @Composable () -> Unit,
+    progress: @Composable () -> Unit,
+) {
+    val motion = LocalMagmaMotion.current
+    val enter = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
+    // Status bar plus the button row above this layout: the record is centred on the edge of the screen itself.
+    val above = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
+    BoxWithConstraints(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+        // On a sideways phone the words need the room more than the record does.
+        val tall = maxHeight > 440.dp
+        val record = minOf(maxWidth, maxHeight * .5f)
+        if (tall) {
+            // It starts where the full player shows it and glides up.
+            vinyl(Modifier.align(Alignment.TopCenter).offset(y = -above - record / 2).requiredSize(record)
+                .graphicsLayer { translationY = (1f - enter.value) * (above.toPx() + size.height * .53f) })
+        }
+        Column(
+            Modifier.fillMaxSize().graphicsLayer {
+                alpha = enter.value
+                translationY = (1f - enter.value) * 48.dp.toPx()
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (tall) Spacer(Modifier.height((record * .47f - above).coerceAtLeast(0.dp)))
+            panel(Modifier.padding(top = 10.dp, bottom = 8.dp).fillMaxWidth(.93f).weight(1f))
+            titles()
+            progress()
+        }
     }
 }

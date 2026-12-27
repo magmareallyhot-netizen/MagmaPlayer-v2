@@ -1,5 +1,7 @@
 package com.magma.player.ui.screens
 
+import com.magma.player.ui.theme.MagmaPanel
+import com.magma.player.ui.theme.MagmaTrack
 import com.magma.player.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -45,10 +47,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.magma.player.data.model.Folder
 import com.magma.player.ui.components.EmptyState
 import com.magma.player.ui.player.PlayerViewModel
-import com.magma.player.ui.theme.MagmaDeep
 import com.magma.player.ui.theme.MagmaOrange
 import com.magma.player.ui.theme.MagmaRed
-import com.magma.player.ui.theme.MagmaSurface
 import com.magma.player.ui.theme.MagmaTextPrimary
 import com.magma.player.ui.theme.MagmaTextSecondary
 
@@ -83,7 +83,7 @@ fun FoldersScreen(
                 color = MagmaOrange,
             )
             Spacer(modifier = Modifier.weight(1f))
-            IconButton(onClick = { folderPicker.launch(null) }) {
+            IconButton(onClick = viewModel::refresh) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
                     contentDescription = stringResource(R.string.media_refresh_folders),
@@ -153,7 +153,7 @@ private fun FolderRow(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(MagmaSurface)
+            .background(MagmaPanel)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -183,7 +183,7 @@ private fun FolderRow(
             colors = ButtonDefaults.buttonColors(
                 containerColor = MagmaRed,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                disabledContainerColor = MagmaDeep,
+                disabledContainerColor = MagmaTrack,
                 disabledContentColor = MagmaTextSecondary,
             ),
         ) {
