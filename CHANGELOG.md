@@ -1,6 +1,6 @@
 # Novità
 
-## Non ancora numerata — 27 dicembre 2026
+## 2.0.0 — 27 dicembre 2026
 
 ### Nuovo
 
@@ -27,6 +27,4 @@ Immagini al secondo misurate su un Realme RMX3890 con Android 15:
 - Contenuti visibili attraverso la barra in basso.
 - Errori nella richiesta dei permessi, nell'aggiornamento delle cartelle e nella riproduzione casuale.
 
-## 2.0.0
-
-- Prima versione pubblicata di Magma Player V2.
+Prima versione di Magma Player V2 con l'APK da scaricare.
