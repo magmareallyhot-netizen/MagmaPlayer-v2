@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vinyl_record">Vinile · %1$s</string>
+    <string name="vinyl_slow">Rotazione lenta del vinile</string>
+    <string name="vinyl_slow_detail">Riduce la velocità del disco sullo schermo.</string>
+    <string name="queue_sheet_title">Coda di riproduzione</string>
+    <string name="queue_empty">La coda è vuota</string>
+    <string name="queue_current">Brano attivo</string>
+    <string name="queue_actions">Azioni in coda</string>
+    <string name="queue_drag">Tieni premuto per spostare</string>
+    <string name="queue_move_up">Sposta su</string>
+    <string name="queue_move_down">Sposta giù</string>
+    <string name="queue_remove">Rimuovi dalla coda</string>
+    <string name="queue_removed">Brano rimosso dalla coda</string>
+    <string name="queue_undo">Annulla</string>
+    <string name="player_track_error">Impossibile riprodurre questo file.</string>
+</resources>

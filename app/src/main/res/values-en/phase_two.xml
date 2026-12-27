@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_surface_detail">Surface weather</string>
+    <string name="weather_surface_off">Off</string>
+    <string name="weather_surface_light">Light</string>
+    <string name="weather_surface_full">Full</string>
+    <string name="weather_lighting">Scene lighting</string>
+    <string name="weather_lighting_auto">Automatic</string>
+    <string name="weather_lighting_dawn">Dawn</string>
+    <string name="weather_lighting_day">Day</string>
+    <string name="weather_lighting_dusk">Sunset</string>
+    <string name="weather_lighting_night">Night</string>
+    <string name="weather_scenes">Weather scenes</string>
+    <string name="weather_scene_auto">Automatic</string>
+    <string name="weather_scene_classic">Classic MAGMA</string>
+    <string name="weather_scene_clear">Clear</string>
+    <string name="weather_scene_partly">Partly cloudy</string>
+    <string name="weather_scene_overcast">Overcast</string>
+    <string name="weather_scene_fog">Fog</string>
+    <string name="weather_scene_drizzle">Drizzle</string>
+    <string name="weather_scene_rain">Rain</string>
+    <string name="weather_scene_storm">Thunderstorm</string>
+    <string name="weather_scene_snow">Snow</string>
+    <string name="weather_preview">Preview</string>
+    <string name="weather_apply">Apply</string>
+    <string name="weather_close">Close</string>
+</resources>

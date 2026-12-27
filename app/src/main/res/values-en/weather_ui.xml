@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_needs_source">Allow location access or choose a city.</string>
+    <string name="weather_limit">Service limit reached. Try again later.</string>
+    <string name="weather_offline">Offline. Saved weather is still available.</string>
+    <string name="weather_no_location">Location unavailable. Choose a city or try again.</string>
+    <string name="weather_no_city">No cities found.</string>
+    <string name="weather_invalid">Invalid weather data.</string>
+    <string name="weather_unreachable">Weather service unavailable. Check your connection.</string>
+    <string name="weather_fx_clouds">Clouds</string>
+    <string name="weather_fx_rain">Rain</string>
+    <string name="weather_fx_snow">Snow</string>
+    <string name="weather_fx_fog">Fog</string>
+    <string name="weather_fx_lightning">Lightning</string>
+    <string name="weather_fx_particles">Particles</string>
+    <string name="weather_fx_light">Dynamic lighting</string>
+    <string name="weather_fx_depth">Depth</string>
+</resources>

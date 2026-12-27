@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_title">Reproducción</string>
+    <string name="settings_look_detail">Tema, Liquid Glass y ambiente</string>
+    <string name="settings_playback_detail">Reproductor, ecualizador y respuesta háptica</string>
+    <string name="settings_library_detail">Filtro de música y carpetas</string>
+    <string name="settings_device_title">Idioma y widget</string>
+    <string name="settings_device_detail">Idioma de la aplicación y pantalla de inicio</string>
+    <string name="settings_expand">Expandir</string>
+    <string name="settings_collapse">Contraer</string>
+    <string name="settings_manage_folders">Gestionar carpetas de música</string>
+    <string name="library_music_only">Solo música</string>
+    <string name="library_music_only_detail">Oculta grabaciones, mensajes de voz, tonos, pódcast y clips cortos sin etiquetas musicales. Desactiva para ver todo el audio.</string>
+    <string name="library_hidden_count">Audios ocultos por el filtro: %1$d</string>
+    <string name="eq_reference_group">Preajustes de VideoLAN VLC</string>
+    <string name="eq_native_group">Preajustes del dispositivo</string>
+    <string name="eq_reference_source">Curvas de VideoLAN VLC 3.0.24 · LGPL 2.1+</string>
+    <string name="eq_reference_description">Curvas originales adaptadas a las frecuencias del dispositivo. Se omite la ganancia del preamplificador.</string>
+    <string name="eq_custom_name">Personalizado</string>
+</resources>

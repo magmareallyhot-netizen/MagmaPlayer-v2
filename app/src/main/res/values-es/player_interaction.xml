@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_mode_choose">¿Cómo quieres usar el reproductor?</string>
+    <string name="player_mode_choose_detail">Puedes cambiar de modo en Ajustes en cualquier momento.</string>
+    <string name="player_mode_settings">Controles del reproductor</string>
+    <string name="player_mode_classic">Clásico</string>
+    <string name="player_mode_classic_detail">Usa los botones para reproducir, pausar y cambiar de canción.</string>
+    <string name="player_mode_vinyl">Vinilo por gestos</string>
+    <string name="player_mode_vinyl_detail">Un disco más grande con controles por toque y deslizamiento.</string>
+    <string name="player_tutorial_title">Guía de gestos del vinilo</string>
+    <string name="player_guide_tap">Toca el disco para pausar o reanudar.</string>
+    <string name="player_guide_left">Desliza a la izquierda sobre el disco para ir a la canción siguiente.</string>
+    <string name="player_guide_right">Desliza a la derecha para ir a la canción anterior.</string>
+    <string name="player_guide_seek">Toca o arrastra la forma de onda para avanzar o retroceder.</string>
+    <string name="player_guide_done">Entendido</string>
+    <string name="player_haptics">Respuesta háptica</string>
+    <string name="player_haptics_detail">Vibración suave para controles, selecciones y gestos. Respeta los ajustes del teléfono.</string>
+    <string name="player_options">Opciones de reproducción</string>
+</resources>

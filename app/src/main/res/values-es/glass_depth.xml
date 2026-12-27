@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_opacity">Opacidad del cristal</string>
+    <string name="glass_frost">Mateado</string>
+    <string name="glass_refraction">Refracción de los bordes</string>
+    <string name="glass_reflection">Reflejos naranjas</string>
+    <string name="glass_reset">Restablecer ajustes del cristal</string>
+</resources>

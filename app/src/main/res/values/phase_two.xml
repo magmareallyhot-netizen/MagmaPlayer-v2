@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_surface_detail">Meteo sulle superfici</string>
+    <string name="weather_surface_off">Spento</string>
+    <string name="weather_surface_light">Leggero</string>
+    <string name="weather_surface_full">Completo</string>
+    <string name="weather_lighting">Luce della scena</string>
+    <string name="weather_lighting_auto">Automatica</string>
+    <string name="weather_lighting_dawn">Alba</string>
+    <string name="weather_lighting_day">Giorno</string>
+    <string name="weather_lighting_dusk">Tramonto</string>
+    <string name="weather_lighting_night">Notte</string>
+    <string name="weather_scenes">Scene meteo</string>
+    <string name="weather_scene_auto">Automatica</string>
+    <string name="weather_scene_classic">Classico MAGMA</string>
+    <string name="weather_scene_clear">Sereno</string>
+    <string name="weather_scene_partly">Parzialmente nuvoloso</string>
+    <string name="weather_scene_overcast">Coperto</string>
+    <string name="weather_scene_fog">Nebbia</string>
+    <string name="weather_scene_drizzle">Pioviggine</string>
+    <string name="weather_scene_rain">Pioggia</string>
+    <string name="weather_scene_storm">Temporale</string>
+    <string name="weather_scene_snow">Neve</string>
+    <string name="weather_preview">Anteprima</string>
+    <string name="weather_apply">Applica</string>
+    <string name="weather_close">Chiudi</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_opacity">Glass opacity</string>
+    <string name="glass_frost">Frost</string>
+    <string name="glass_refraction">Edge refraction</string>
+    <string name="glass_reflection">Orange reflections</string>
+    <string name="glass_reset">Reset glass settings</string>
+</resources>

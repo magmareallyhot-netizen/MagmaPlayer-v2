@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_needs_source">Consenti la posizione o scegli una città.</string>
+    <string name="weather_limit">Limite del servizio raggiunto. Riprova più tardi.</string>
+    <string name="weather_offline">Connessione assente. I dati salvati restano disponibili.</string>
+    <string name="weather_no_location">Posizione indisponibile. Seleziona una città o riprova.</string>
+    <string name="weather_no_city">Nessuna città trovata.</string>
+    <string name="weather_invalid">Dati meteo non validi.</string>
+    <string name="weather_unreachable">Servizio meteo non raggiungibile. Verifica la connessione.</string>
+    <string name="weather_fx_clouds">Nuvole</string>
+    <string name="weather_fx_rain">Pioggia</string>
+    <string name="weather_fx_snow">Neve</string>
+    <string name="weather_fx_fog">Nebbia</string>
+    <string name="weather_fx_lightning">Fulmini</string>
+    <string name="weather_fx_particles">Particelle</string>
+    <string name="weather_fx_light">Illuminazione dinamica</string>
+    <string name="weather_fx_depth">Profondità</string>
+</resources>

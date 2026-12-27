@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_opacity">Opacité du verre</string>
+    <string name="glass_frost">Verre dépoli</string>
+    <string name="glass_refraction">Réfraction des bords</string>
+    <string name="glass_reflection">Reflets orange</string>
+    <string name="glass_reset">Réinitialiser les réglages du verre</string>
+</resources>

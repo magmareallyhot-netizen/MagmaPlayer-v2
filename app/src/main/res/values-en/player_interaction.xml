@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_mode_choose">How do you want to use the player?</string>
+    <string name="player_mode_choose_detail">You can change modes in Settings at any time.</string>
+    <string name="player_mode_settings">Player controls</string>
+    <string name="player_mode_classic">Classic</string>
+    <string name="player_mode_classic_detail">Use playback buttons to play, pause and change tracks.</string>
+    <string name="player_mode_vinyl">Vinyl gestures</string>
+    <string name="player_mode_vinyl_detail">A larger record with tap and swipe controls.</string>
+    <string name="player_tutorial_title">Vinyl gestures guide</string>
+    <string name="player_guide_tap">Tap the record to pause or resume.</string>
+    <string name="player_guide_left">Swipe left on the record for the next track.</string>
+    <string name="player_guide_right">Swipe right for the previous track.</string>
+    <string name="player_guide_seek">Tap or drag the waveform to seek within the track.</string>
+    <string name="player_guide_done">Got it</string>
+    <string name="player_haptics">Haptic feedback</string>
+    <string name="player_haptics_detail">Light vibration for controls, selections and gestures. Respects your phone settings.</string>
+    <string name="player_options">Playback options</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play">Reproducir</string>
+    <string name="pause">Pausa</string>
+    <string name="next">Siguiente</string>
+    <string name="previous">Anterior</string>
+    <string name="shuffle">Aleatorio</string>
+    <string name="repeat">Repetir</string>
+    <string name="queue">Cola</string>
+    <string name="search_hint">Busca canciones, artistas o álbumes</string>
+    <string name="empty_list">No se encontraron canciones</string>
+    <string name="add_to_playlist">Añadir a la lista</string>
+    <string name="remove_from_playlist">Quitar de la lista</string>
+    <string name="delete">Eliminar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="audio_info_disclaimer">Magma Player no aplica remuestreo, normalización ni compresión. Las especificaciones provienen del archivo y las capacidades del dispositivo. La ruta de audio depende de la HAL, los efectos del sistema y la salida.</string>
+    <string name="permission_needed">Se necesita permiso para acceder a la música local. Los datos se quedan en el dispositivo.</string>
+</resources>

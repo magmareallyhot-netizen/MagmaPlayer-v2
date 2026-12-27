@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vinyl_record">Record · %1$s</string>
+    <string name="vinyl_slow">Slow record rotation</string>
+    <string name="vinyl_slow_detail">Slow down the record on screen.</string>
+    <string name="queue_sheet_title">Playback queue</string>
+    <string name="queue_empty">The queue is empty</string>
+    <string name="queue_current">Active track</string>
+    <string name="queue_actions">Queue actions</string>
+    <string name="queue_drag">Hold to reorder</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="queue_remove">Remove from queue</string>
+    <string name="queue_removed">Track removed from queue</string>
+    <string name="queue_undo">Undo</string>
+    <string name="player_track_error">This file could not be played.</string>
+</resources>

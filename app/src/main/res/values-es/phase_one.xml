@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_playlists">Listas</string>
+    <string name="nav_folders">Carpetas</string>
+    <string name="nav_now_playing">En reproducción</string>
+    <string name="nav_equalizer">Ecualizador</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_atmosphere">Atmósfera</string>
+    <string name="appearance_title">Apariencia</string>
+    <string name="style_liquid_glass">Liquid Glass</string>
+    <string name="style_modernism">Modernism</string>
+    <string name="style_liquid_glass_detail">Vidrio translúcido, bordes luminosos y movimiento suave.</string>
+    <string name="style_modernism_detail">Superficies sólidas, formas definidas y movimiento preciso.</string>
+    <string name="navigate_up">Atrás</string>
+    <string name="weather_temperature">%1$d °C</string>
+    <string name="weather_saved_condition">%1$s · Guardado</string>
+    <string name="refresh_library">Actualizar biblioteca</string>
+    <string name="library_scanning">Escaneando…</string>
+    <string name="audio_information">Información de audio</string>
+    <string name="audio_information_details">Detalles técnicos</string>
+    <string name="audio_loading">Cargando audio…</string>
+    <string name="cover_for_album">Portada de %1$s</string>
+    <plurals name="track_count">
+        <item quantity="one">%d pista</item>
+        <item quantity="other">%d pistas</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vinyl_record">Vinyle · %1$s</string>
+    <string name="vinyl_slow">Rotation lente du vinyle</string>
+    <string name="vinyl_slow_detail">Ralentit le disque à l’écran.</string>
+    <string name="queue_sheet_title">File de lecture</string>
+    <string name="queue_empty">La file est vide</string>
+    <string name="queue_current">Titre actif</string>
+    <string name="queue_actions">Actions de la file</string>
+    <string name="queue_drag">Maintenir pour déplacer</string>
+    <string name="queue_move_up">Monter</string>
+    <string name="queue_move_down">Descendre</string>
+    <string name="queue_remove">Retirer de la file</string>
+    <string name="queue_removed">Titre retiré de la file</string>
+    <string name="queue_undo">Annuler</string>
+    <string name="player_track_error">Impossible de lire ce fichier.</string>
+</resources>

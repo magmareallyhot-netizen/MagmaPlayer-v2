@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_track_label">Track: %1$s</string>
+    <string name="playlist_name_label">Playlist name</string>
+    <string name="playlist_create_add">Create and add</string>
+    <string name="playlist_new_action">New</string>
+</resources>

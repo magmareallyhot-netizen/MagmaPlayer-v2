@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_needs_source">Permite el acceso a la ubicación o elige una ciudad.</string>
+    <string name="weather_limit">Se alcanzó el límite del servicio. Inténtalo más tarde.</string>
+    <string name="weather_offline">Sin conexión. El tiempo guardado sigue disponible.</string>
+    <string name="weather_no_location">Ubicación no disponible. Elige una ciudad o inténtalo otra vez.</string>
+    <string name="weather_no_city">No se encontraron ciudades.</string>
+    <string name="weather_invalid">Datos meteorológicos no válidos.</string>
+    <string name="weather_unreachable">Servicio meteorológico no disponible. Comprueba la conexión.</string>
+    <string name="weather_fx_clouds">Nubes</string>
+    <string name="weather_fx_rain">Lluvia</string>
+    <string name="weather_fx_snow">Nieve</string>
+    <string name="weather_fx_fog">Niebla</string>
+    <string name="weather_fx_lightning">Rayos</string>
+    <string name="weather_fx_particles">Partículas</string>
+    <string name="weather_fx_light">Iluminación dinámica</string>
+    <string name="weather_fx_depth">Profundidad</string>
+</resources>

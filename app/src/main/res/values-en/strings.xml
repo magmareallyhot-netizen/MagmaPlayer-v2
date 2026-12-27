@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="repeat">Repeat</string>
+    <string name="queue">Queue</string>
+    <string name="search_hint">Search songs, artists, albums</string>
+    <string name="empty_list">No tracks found</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="remove_from_playlist">Remove from playlist</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="audio_info_disclaimer">Magma Player applies no resampling, normalization or compression. These specifications come from the file and device capabilities. The actual audio path depends on the HAL, system effects and output device.</string>
+    <string name="permission_needed">Permission is needed to access local music. No data leaves this device.</string>
+</resources>

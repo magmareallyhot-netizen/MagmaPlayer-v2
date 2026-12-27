@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vinyl_record">Schallplatte · %1$s</string>
+    <string name="vinyl_slow">Langsame Plattendrehung</string>
+    <string name="vinyl_slow_detail">Verlangsamt die Platte auf dem Bildschirm.</string>
+    <string name="queue_sheet_title">Warteschlange</string>
+    <string name="queue_empty">Die Warteschlange ist leer</string>
+    <string name="queue_current">Aktiver Titel</string>
+    <string name="queue_actions">Aktionen der Warteschlange</string>
+    <string name="queue_drag">Zum Verschieben gedrückt halten</string>
+    <string name="queue_move_up">Nach oben</string>
+    <string name="queue_move_down">Nach unten</string>
+    <string name="queue_remove">Aus Warteschlange entfernen</string>
+    <string name="queue_removed">Titel aus Warteschlange entfernt</string>
+    <string name="queue_undo">Rückgängig</string>
+    <string name="player_track_error">Diese Datei konnte nicht abgespielt werden.</string>
+</resources>

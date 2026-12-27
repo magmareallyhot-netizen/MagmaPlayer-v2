@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="magma_black">#FF000000</color>
+    <color name="magma_deep">#FF050506</color>
+    <color name="magma_red">#FFFF3D00</color>
+    <color name="magma_orange">#FFFF6D00</color>
+    <color name="magma_ember">#FFFF9100</color>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_opacity">Glasdeckkraft</string>
+    <string name="glass_frost">Mattierung</string>
+    <string name="glass_refraction">Lichtbrechung am Rand</string>
+    <string name="glass_reflection">Orange Reflexe</string>
+    <string name="glass_reset">Glaseinstellungen zurücksetzen</string>
+</resources>

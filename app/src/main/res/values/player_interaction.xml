@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_mode_choose">Come vuoi usare il player?</string>
+    <string name="player_mode_choose_detail">Puoi cambiare modalità dalle impostazioni in qualsiasi momento.</string>
+    <string name="player_mode_settings">Interazione con il player</string>
+    <string name="player_mode_classic">Classico</string>
+    <string name="player_mode_classic_detail">Usa i pulsanti per riprodurre, mettere in pausa e cambiare brano.</string>
+    <string name="player_mode_vinyl">Vinile a gesti</string>
+    <string name="player_mode_vinyl_detail">Vinile più grande con comandi a tocco e scorrimento.</string>
+    <string name="player_tutorial_title">Guida ai gesti del vinile</string>
+    <string name="player_guide_tap">Tocca il vinile per mettere in pausa o riprendere.</string>
+    <string name="player_guide_left">Scorri a sinistra sul vinile per il brano successivo.</string>
+    <string name="player_guide_right">Scorri a destra per il brano precedente.</string>
+    <string name="player_guide_seek">Tocca o trascina la forma d’onda per spostarti nel brano.</string>
+    <string name="player_guide_done">Ho capito</string>
+    <string name="player_haptics">Feedback aptico</string>
+    <string name="player_haptics_detail">Vibrazione leggera per comandi, selezioni e gesti. Segue anche le impostazioni del telefono.</string>
+    <string name="player_options">Opzioni di riproduzione</string>
+</resources>

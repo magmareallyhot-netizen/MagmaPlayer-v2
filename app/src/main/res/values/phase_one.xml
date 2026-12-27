@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="nav_atmosphere">Atmosfera</string>
+    <string name="appearance_title">Aspetto</string>
+    <string name="style_liquid_glass">Liquid Glass</string>
+    <string name="style_modernism">Modernism</string>
+    <string name="style_liquid_glass_detail">Vetro traslucido, bordi luminosi e movimento morbido.</string>
+    <string name="style_modernism_detail">Superfici piene, forme nette e movimento preciso.</string>
+    <string name="navigate_up">Indietro</string>
+    <string name="weather_temperature">%1$d °C</string>
+    <string name="weather_saved_condition">%1$s · Salvato</string>
+    <string name="refresh_library">Aggiorna libreria</string>
+    <string name="library_scanning">Scansione in corso…</string>
+    <string name="audio_information_details">Specifiche tecniche</string>
+    <string name="audio_loading">Caricamento audio…</string>
+    <string name="cover_for_album">Copertina di %1$s</string>
+    <plurals name="track_count">
+        <item quantity="one">%d brano</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+</resources>
